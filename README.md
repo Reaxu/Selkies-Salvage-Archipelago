@@ -13,10 +13,7 @@ their game and your Auto Fisher shows up.
 > You need your own copy of the game. This repository contains **no game files**: only the
 > Archipelago world and a small set of scripts the game loads at startup.
 
-> **AI disclosure:** the code and documentation in this repository were written with an AI
-> assistant (Claude, by Anthropic), directed, play-tested and reviewed by Reaxu.
-> See [AI disclosure](#ai-disclosure) for details.
-
+> **AI disclosure:** the code in this repository was written with an AI
 ---
 
 ## Contents
@@ -253,38 +250,11 @@ checkout's `worlds/` folder and run its tests (`python -m pytest test/general`).
 
 ---
 
-## AI disclosure
-
-This project was made with **Claude**, an AI assistant by Anthropic.
-
-**What the AI did**
-- Wrote the code: the Archipelago world (`apworld/`), the in-game mod scripts (`mod/`),
-  the installer and the build script.
-- Wrote this README and the option descriptions.
-- Worked out how the game is put together (shop upgrade lines, prices, ocean grid, treasure
-  rings, Heaven Buster and NG+) by reading the game's own scripts and scenes from the
-  player's installed copy, so the mod could hook into them. None of that game data or code
-  is included here; only names and numbers the randomizer needs (like upgrade names and
-  level counts) appear in `data.py`.
-- Tested the world by generating many seeds and running Archipelago's test suite, and tested
-  the mod against a local Archipelago server using a stand-in for the game.
-- Made the placeholder "Archipelago item" model, which is built from simple shapes.
-
-**What Reaxu did**
-- Designed the randomizer: which items and checks to include, the goals, open shop,
-  progressive Heaven Buster, per-run cell checks and the other rules.
-- Play-tested it in the real game and reported what needed fixing (shop display, text
-  placement, trinket behavior and more).
-- Reviews and publishes the project.
-
-If you find something wrong, please open an issue. A human reads them.
-
----
 
 ## Credits
 
 - **Selkie's Salvage&Co.** by uglycoal, published by uglycoal and Shady Corner Games.
 - **[Archipelago](https://github.com/ArchipelagoMW/Archipelago)** multiworld framework and community.
-- Randomizer by **Reaxu**, written with Claude (Anthropic). See [AI disclosure](#ai-disclosure).
+- Randomizer by **Reaxu**, written with Claude.
 
 Licensed under the [MIT License](LICENSE).
