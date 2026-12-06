@@ -230,12 +230,6 @@ Start the game with `Selkie.console.exe` to see "using custom item model" when i
 
 ---
 
-## Uninstalling
-
-Run **`archipelago\uninstall.bat`** (deletes `override.cfg`), then delete the `archipelago`
-folder if you like. Your normal saves are untouched.
-
----
 
 ## Building from source
 
