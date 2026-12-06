@@ -1,0 +1,35 @@
+# Archipelago settings for Selkie's Salvage&Co.
+name: Selkie          # your slot name - you type this into the game's F8 panel
+game: Selkie's Salvage&Co.
+
+Selkie's Salvage&Co.:
+  # heaven_buster: fire the Heaven Buster once (shortest)
+  # ocean: clear all 256 ocean cells
+  # sky: clear the sky (fire the Heaven Buster + start NG+ three times).
+  #      Each firing needs its own Heaven Buster item (3 in the multiworld).
+  # ocean_and_sky: like sky, but each run the Heaven Buster can only be bought
+  #      once the whole ocean is clean
+  goal: heaven_buster
+
+  # Sky goals only: how many runs have ocean cell checks (256 each).
+  # 1 = first run, 2 = also NG+, 3 = also NG++. Big game at 3!
+  cell_check_runs: 3
+
+  # sky goal only: firing the Heaven Buster sends every cell check you
+  # haven't done yet for that run.
+  heaven_buster_sends_cells: true
+
+  # Every shop purchase is a check, and every upgrade is an item.
+  # Most checks any one upgrade can have (1-25). Upgrades with more levels than
+  # this come in bundles: at 10, each Carry Capacity item is ~25 levels.
+  shop_checks_per_upgrade: 10
+
+  # true: every upgrade's checks can be bought from the start.
+  # false: the game's own "unlock X first" requirements apply.
+  open_shop: true
+
+  # The NG+ shop (Treasure Points, after firing the Heaven Buster) also has checks.
+  ng_plus_shop_checks: true
+
+  # % of filler that is Treasure Points (NG+ shop currency) instead of Gold Bundles
+  treasure_point_weight: 20
