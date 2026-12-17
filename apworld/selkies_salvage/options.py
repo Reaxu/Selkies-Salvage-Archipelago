@@ -36,6 +36,26 @@ class HeavenBusterSendsCells(DefaultOnToggle):
     display_name = "Heaven Buster Sends Cells"
 
 
+class EarlyCarryCapacity(Range):
+    """How many Carry Capacity items are guaranteed to be in sphere 1 (reachable right
+    from the start, in anyone's world). More arrive soon after either way: logic expects
+    1-3 Carry Capacity before the outer ocean rings."""
+    display_name = "Early Carry Capacity"
+    range_start = 0
+    range_end = 5
+    default = 1
+
+
+class EarlyValueUpgrades(Range):
+    """How many upgrades that raise what your garbage is worth are guaranteed to be in
+    sphere 1, picked at random from Grinder Efficiency, Electrolysis Hoop and Luck.
+    More arrive soon after either way: logic expects 1-2 of them before the outer rings."""
+    display_name = "Early Value Upgrades"
+    range_start = 0
+    range_end = 5
+    default = 1
+
+
 class ShopChecksPerUpgrade(Range):
     """Most checks any one shop upgrade can have. Upgrades with more levels than this
     are bundled: e.g. Carry Capacity (249 levels) at 10 gives 10 checks, and each
@@ -72,6 +92,8 @@ class SelkieOptions(PerGameCommonOptions):
     cell_check_runs: CellCheckRuns
     heaven_buster_sends_cells: HeavenBusterSendsCells
     shop_checks_per_upgrade: ShopChecksPerUpgrade
+    early_carry_capacity: EarlyCarryCapacity
+    early_value_upgrades: EarlyValueUpgrades
     open_shop: OpenShop
     ng_plus_shop_checks: NGPlusShopChecks
     treasure_point_weight: TreasurePointWeight

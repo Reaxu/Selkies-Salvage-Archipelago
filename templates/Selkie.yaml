@@ -19,6 +19,11 @@ Selkie's Salvage&Co.:
   # haven't done yet for that run.
   heaven_buster_sends_cells: true
 
+  # Carry Capacity / value upgrades (Grinder Efficiency, Electrolysis Hoop, Luck)
+  # guaranteed right at the start (0-5). More follow in the early spheres anyway.
+  early_carry_capacity: 1
+  early_value_upgrades: 1
+
   # Every shop purchase is a check, and every upgrade is an item.
   # Most checks any one upgrade can have (1-25). Upgrades with more levels than
   # this come in bundles: at 10, each Carry Capacity item is ~25 levels.

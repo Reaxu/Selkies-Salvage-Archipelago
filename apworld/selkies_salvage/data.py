@@ -62,6 +62,12 @@ MAX_SLOTS = 25  # most checks any one line can have (the option's upper limit)
 NON_ECONOMY = {3, 4, 8, 9, 22, 25, 26, 67, 66, 57, 64, 65}
 FUEL_LINE = 44
 
+# Upgrades that raise what garbage is worth (by the game's own descriptions), for
+# the early_value_upgrades option. Hoop Efficiency is left out: it does nothing
+# until you have the Electrolysis Hoop.
+CARRY_LINE = 1
+VALUE_LINES = [21, 7, 24]  # Grinder Efficiency, Electrolysis Hoop, Luck
+
 # Heaven Buster (MEGA_WEAPON, id 63): the item unlocks the shop button; you still pay for it.
 HEAVEN_BUSTER = "Heaven Buster"
 

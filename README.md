@@ -113,6 +113,8 @@ Set these in your player YAML (a template is in [`templates/Selkie.yaml`](templa
 | `cell_check_runs` | `3` | Sky goals only. How many runs have cell checks: 1 = first run, 2 = also NG+, 3 = also NG++ (256 each). |
 | `heaven_buster_sends_cells` | `true` | `sky` goal only. Firing sends that run's remaining cell checks. |
 | `shop_checks_per_upgrade` | `10` | Most checks (and items) any one upgrade can have, 1–25. Upgrades with fewer levels have one check per level. Higher = more upgrade items, less filler. |
+| `early_carry_capacity` | `1` | Carry Capacity items guaranteed right at the start (sphere 1), 0–5. More follow soon either way (see Logic). |
+| `early_value_upgrades` | `1` | Value upgrades (Grinder Efficiency, Electrolysis Hoop, Luck) guaranteed right at the start, 0–5. |
 | `open_shop` | `true` | Every upgrade's checks can be bought from the start. When `false`, the game's own "unlock X first" requirements apply (e.g. Hoop Size needs the Electrolysis Hoop). |
 | `ng_plus_shop_checks` | `true` | The NG+ shop (bought with Treasure Points after firing) also has checks. Its upgrades are items either way. |
 | `treasure_point_weight` | `20` | Percent of filler that's Treasure Points instead of Gold Bundles. |
@@ -125,6 +127,10 @@ Shop check counts: **303** at 10, **353** at 15, **421** at 25 (43 of them in th
   burns more fuel and the trash gets heavier, so logic expects more **Boat Fuel** and more
   money-making upgrades the further you go, using the game's own difficulty (distance from
   the center).
+- Further-out rings also expect some **Carry Capacity** (1 from difficulty 5, 2 from 7,
+  3 from 9) and **value upgrades** (Grinder Efficiency, Electrolysis Hoop or Luck: 1 from
+  difficulty 6, 2 from 8), and firing the Heaven Buster expects 2 and 1. Together with the
+  early settings, this keeps the first few of each in the early spheres.
 - Shop checks expect more money-making upgrades as their price goes up.
 - Each NG+ run's cells expect one more Heaven Buster and a stronger operation, because the
   game makes the ocean dirtier each run.

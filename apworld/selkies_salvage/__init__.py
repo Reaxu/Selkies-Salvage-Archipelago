@@ -11,6 +11,10 @@ GAME = "Selkie's Salvage&Co."
 SAFE_DIFFICULTY = 4       # ocean cells this close to the middle need nothing special
 ECON_SHARE_EDGE = 0.4     # share of all money-making items logic expects for the far edge
 ECON_SHARE_SKY = 0.6      # ... and for clearing the sky (three NG+ loops)
+# Carry Capacity and value upgrades (Grinder Efficiency, Electrolysis Hoop, Luck) that
+# logic expects from these ocean difficulties on, so some always land in early spheres.
+CARRY_STEPS = [(5, 1), (7, 2), (9, 3)]
+VALUE_STEPS = [(6, 1), (8, 2)]
 
 # Lines another line depends on (their button only shows once you own one).
 REQUIRED_LINES = {v[3] for v in data.SHOP.values() if v[3] in data.SHOP}
@@ -55,6 +59,8 @@ class SelkieWorld(World):
         self.econ_items = [data.SHOP[u][0] for u in data.SHOP if u not in data.NON_ECONOMY and u != data.FUEL_LINE]
         self.max_econ = sum(data.slots(u, cap) for u in data.SHOP if u not in data.NON_ECONOMY and u != data.FUEL_LINE)
         self.max_fuel = data.slots(data.FUEL_LINE, cap)
+        self.max_carry = data.slots(data.CARRY_LINE, cap)
+        self.max_value = sum(data.slots(u, cap) for u in data.VALUE_LINES)
         goal = self.options.goal.value
         # Only sky goals need more than one firing. Those get one Heaven Buster per
         # firing, and NG+/NG++ cell checks; other goals are a single run.
@@ -65,6 +71,26 @@ class SelkieWorld(World):
         self.clean_before_fire = goal == Goal.option_ocean_and_sky
         # sky: firing sends that run's remaining cell checks.
         self.fire_sends_cells = goal == Goal.option_sky and bool(self.options.heaven_buster_sends_cells)
+        self._set_early_items(cap)
+
+    def _set_early_items(self, cap: int) -> None:
+        """Guarantee some Carry Capacity and value upgrades land in sphere 1."""
+        early: dict[str, int] = {}
+        carry = min(self.options.early_carry_capacity.value, data.slots(data.CARRY_LINE, cap))
+        if carry:
+            early[data.SHOP[data.CARRY_LINE][0]] = carry
+        left = {u: data.slots(u, cap) for u in data.VALUE_LINES}
+        for _ in range(self.options.early_value_upgrades.value):
+            choices = [u for u, n in left.items() if n > 0]
+            if not choices:
+                break
+            u = self.random.choice(choices)
+            left[u] -= 1
+            name = data.SHOP[u][0]
+            early[name] = early.get(name, 0) + 1
+        for name, count in early.items():
+            self.multiworld.early_items[self.player][name] = \
+                self.multiworld.early_items[self.player].get(name, 0) + count
 
     # ------------------------------------------------------------ logic helpers
     def _econ(self, state) -> int:
@@ -74,14 +100,30 @@ class SelkieWorld(World):
         tier = min(1.0, max(0.0, math.log10(max(price, 1.0)) / 5))  # 1G -> 0, 100kG -> 1
         return math.floor(tier * ECON_SHARE_EDGE * self.max_econ)
 
-    def _can(self, econ: int, fuel: int = 0, heaven_busters: int = 0, line: int = 0):
+    def _can(self, econ: int, fuel: int = 0, heaven_busters: int = 0, line: int = 0,
+             carry: int = 0, value: int = 0):
         p = self.player
         fuel_item = data.SHOP[data.FUEL_LINE][0]
         need_item = data.SHOP[line][0] if line in data.SHOP else None
+        carry_item = data.SHOP[data.CARRY_LINE][0]
+        value_items = [data.SHOP[u][0] for u in data.VALUE_LINES]
+        carry = min(carry, self.max_carry)
+        value = min(value, self.max_value)
         return lambda state: (self._econ(state) >= econ
                               and state.count(fuel_item, p) >= fuel
                               and state.count(data.HEAVEN_BUSTER, p) >= heaven_busters
+                              and state.count(carry_item, p) >= carry
+                              and (value == 0 or sum(state.count(n, p) for n in value_items) >= value)
                               and (need_item is None or state.has(need_item, p)))
+
+    @staticmethod
+    def _step(steps, d: int) -> int:
+        """Requirement from a [(difficulty, count), ...] table for difficulty d."""
+        need = 0
+        for at, count in steps:
+            if d >= at:
+                need = count
+        return need
 
     def _ocean_rule(self, d: int, run: int = 0):
         """Cell of difficulty d in run 0/1/2. Later runs need one more Heaven Buster each
@@ -89,12 +131,14 @@ class SelkieWorld(World):
         frac = max(0, d - SAFE_DIFFICULTY) / (16 - SAFE_DIFFICULTY)
         share = min(0.9, frac * ECON_SHARE_EDGE + 0.1 * run)
         return self._can(math.floor(share * self.max_econ),
-                         math.ceil(frac * 0.67 * self.max_fuel), heaven_busters=run)
+                         math.ceil(frac * 0.67 * self.max_fuel), heaven_busters=run,
+                         carry=self._step(CARRY_STEPS, d), value=self._step(VALUE_STEPS, d))
 
     def _fire_rule(self, n: int):
         """n-th firing: needs n Heaven Busters and 50,000 G x n (and a clean ocean that run,
         for ocean_and_sky)."""
-        can_pay = self._can(self._econ_for_price(50000 * n), math.ceil(0.25 * self.max_fuel), heaven_busters=n)
+        can_pay = self._can(self._econ_for_price(50000 * n), math.ceil(0.25 * self.max_fuel), heaven_busters=n,
+                            carry=2, value=1)
         if not self.clean_before_fire:
             return can_pay
         clean = self._ocean_rule(16, n - 1)
