@@ -50,6 +50,7 @@ var _pending_filler: Array[String] = []
 var _lines := {}
 var _counts := {}  # item name -> how many received
 var _bought := {}  # upgrade id -> shop checks bought so far
+var _next_slot := {}  # upgrade id -> location id of the next unsent shop check, or -1 when none are left
 
 var _line_order: Array = []
 var _runs := 1  # runs (first, NG+, NG++) that have cell checks
@@ -230,24 +231,40 @@ func _enforce_upgrades(baseline: bool) -> void:
 		ScGameManager.boatObject.update_fishers()
 
 
+## A purchase sends this upgrade's lowest-numbered check that hasn't been sent yet,
+## so it can never re-send one that's already done.
 func _buy_check(u: int) -> void:
-	var line: Dictionary = _lines[u]
-	var p: int = _bought.get(u, 0)
-	if not line["checks"] or p >= line["slots"]:
+	if not _lines[u]["checks"]:
 		return
-	_bought[u] = p + 1
+	var id: int = _next_slot.get(u, -1)
+	if id < 0:
+		return
+	ap.send_checks([id])
 	_just_bought = true
-	_send_check("Shop: %s %d" % [line["name"], p + 1])
+	_recount_line(u)
 
 
 func _recount_bought() -> void:
 	for u in _lines:
-		var line: Dictionary = _lines[u]
-		var n := 0
-		for s in range(1, line["slots"] + 1):
-			if _is_checked("Shop: %s %d" % [line["name"], s]):
-				n += 1
-		_bought[u] = n
+		_recount_line(u)
+
+
+## How many of this upgrade's shop checks are sent, and which one is next.
+## Only counts checks that exist in this seed.
+func _recount_line(u: int) -> void:
+	var line: Dictionary = _lines[u]
+	var n := 0
+	var next := -1
+	for s in range(1, line["slots"] + 1):
+		var id: int = ap.location_id("Shop: %s %d" % [line["name"], s])
+		if id < 0:
+			continue
+		if ap.checked_locations.has(id):
+			n += 1
+		elif next < 0:
+			next = id
+	_bought[u] = n
+	_next_slot[u] = next
 
 
 ## Price of the next check: the game's own price for the level it stands for.
@@ -292,7 +309,8 @@ func _tune_shop_buttons() -> void:
 			var line: Dictionary = _lines[u]
 			var target := _target_level(u)
 			var p: int = _bought.get(u, 0)
-			if line["checks"] and p < line["slots"]:
+			# Buyable only while an unsent check is left; then it stays at MAX.
+			if line["checks"] and _next_slot.get(u, -1) >= 0:
 				new_max = target + 1
 				var t := float(target)
 				var want := _slot_price(u, p, orig[3])
